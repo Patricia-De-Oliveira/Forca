@@ -1,32 +1,65 @@
 
 package br.com.quizforca;
 
-import br.com.quizforca.factory.*;
-import br.com.quizforca.model.Fase;
+import br.com.quizforca.service.JogoService;
+import br.com.quizforca.view.MenuView;
+
+import java.util.Scanner;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        FaseFactory fabricaFacil = new FacilFaseFactory();
-        FaseFactory fabricaMedia = new MedioFaseFactory();
-        FaseFactory fabricaDificil = new DificilFaseFactory();
+        Scanner scanner = new Scanner(System.in);
 
-        Fase fase1 = fabricaFacil.criarFase(1);
-        Fase fase2 = fabricaMedia.criarFase(2);
-        Fase fase3 = fabricaDificil.criarFase(3);
+        MenuView menu = new MenuView();
+        JogoService jogo = new JogoService(scanner);
 
-        mostrarFase(fase1);
-        mostrarFase(fase2);
-        mostrarFase(fase3);
-    }
+        boolean executando = true;
 
-    public static void mostrarFase(Fase fase) {
+        while (executando) {
 
-        System.out.println("Fase: " + fase.getNumero());
-        System.out.println("Nome: " + fase.getNome());
-        System.out.println("Erros: " + fase.getMaximoErros());
-        System.out.println("Pontos: " + fase.getPontosPorAcerto());
-        System.out.println("--------------------------");
+            menu.mostrarMenu();
+
+            String opcao = scanner.nextLine().trim();
+
+            switch (opcao) {
+
+                case "1" -> {
+
+                    System.out.print("Digite seu nome: ");
+                    String nome = scanner.nextLine().trim();
+
+                    if (nome.isBlank()) {
+                        System.out.println("Nome invalido!");
+                        continue;
+                    }
+
+                    jogo.iniciarJogo(nome);
+                }
+
+                case "2" -> {
+
+                    menu.mostrarRegras();
+
+                    System.out.println(
+                            "\nPressione ENTER para voltar ao menu."
+                    );
+
+                    scanner.nextLine();
+                }
+
+                case "0" -> {
+
+                    System.out.println("Obrigado por jogar!");
+                    executando = false;
+                }
+
+                default ->
+                        System.out.println("Opcao invalida!");
+            }
+        }
+
+        scanner.close();
     }
 }
