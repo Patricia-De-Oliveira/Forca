@@ -1,7 +1,7 @@
-
 package br.com.quizforca;
 
 import br.com.quizforca.service.JogoService;
+import br.com.quizforca.repository.ConsultaRepository;
 import br.com.quizforca.view.MenuView;
 
 import java.util.Scanner;
@@ -10,56 +10,88 @@ public class Main {
 
     public static void main(String[] args) {
 
-        Scanner scanner = new Scanner(System.in);
+        try (Scanner scanner = new Scanner(System.in)) {
 
-        MenuView menu = new MenuView();
-        JogoService jogo = new JogoService(scanner);
+            MenuView menu = new MenuView(scanner);
 
-        boolean executando = true;
+            JogoService jogo = new JogoService(scanner);
 
-        while (executando) {
+            ConsultaRepository consulta =
+                    new ConsultaRepository();
 
-            menu.mostrarMenu();
+            boolean executando = true;
 
-            String opcao = scanner.nextLine().trim();
+            while (executando) {
 
-            switch (opcao) {
+                String opcao = menu.mostrarMenu();
 
-                case "1" -> {
+                switch (opcao) {
 
-                    System.out.print("Digite seu nome: ");
-                    String nome = scanner.nextLine().trim();
+                    case "1" -> {
 
-                    if (nome.isBlank()) {
-                        System.out.println("Nome invalido!");
-                        continue;
+                        String nome = menu.solicitarNome();
+
+                        jogo.iniciarJogo(nome);
+
+                        menu.aguardarEnter();
                     }
 
-                    jogo.iniciarJogo(nome);
-                }
+                    case "2" -> {
 
-                case "2" -> {
+                        menu.mostrarRegras();
 
-                    menu.mostrarRegras();
+                        menu.aguardarEnter();
+                    }
 
-                    System.out.println(
-                            "\nPressione ENTER para voltar ao menu."
-                    );
+                    case "3" -> {
 
-                    scanner.nextLine();
-                }
+                        System.out.println("\n===== RANKING =====");
 
-                case "0" -> {
+                        consulta.mostrarRanking();
 
-                    System.out.println("Obrigado por jogar!");
-                    executando = false;
-                }
+                        menu.aguardarEnter();
+                    }
 
-                default ->
+                    case "4" -> {
+
+                        System.out.println("\n===== HISTORICO =====");
+
+                        consulta.mostrarHistorico();
+
+                        menu.aguardarEnter();
+                    }
+
+                    case "5" -> {
+
+                        System.out.println("\n===== DESEMPENHO POR FASE =====");
+
+                        consulta.mostrarDesempenhoFases();
+
+                        menu.aguardarEnter();
+                    }
+
+                    case "6" -> {
+
+                        System.out.println("\n===== ESTATISTICAS GERAIS =====");
+
+                        consulta.mostrarEstatisticas();
+
+                        menu.aguardarEnter();
+                    }
+
+                    case "0" -> {
+
+                        executando = false;
+
+                        System.out.println("Obrigado por jogar!");
+                    }
+
+                    default -> {
+
                         System.out.println("Opcao invalida!");
+                    }
+                }
             }
         }
-
-        scanner.close();
     }
 }
